@@ -42,3 +42,11 @@ terraform.rc
 # Optional: ignore plan files saved before destroying Terraform configuration
 # Uncomment the line below if you want to ignore planout files.
 # planout
+
+# --- Project additions ---
+# Non-secret environment settings are committed; secrets never are
+!envs/*/terraform.tfvars
+*.secret.tfvars
+*.tfplan
+tfplan
+.env
