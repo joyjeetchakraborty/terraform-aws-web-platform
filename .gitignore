@@ -50,3 +50,5 @@ terraform.rc
 *.tfplan
 tfplan
 .env
+# Local backend settings (bucket name contains the account ID)
+backend.hcl
