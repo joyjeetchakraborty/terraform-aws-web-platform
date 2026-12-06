@@ -38,3 +38,9 @@ variable "enable_nat_gateway" {
   type        = bool
   default     = false
 }
+
+variable "app_ingress_cidrs" {
+  description = "IPv4 CIDRs allowed to reach the app port."
+  type        = list(string)
+  default     = []
+}
