@@ -1,0 +1,40 @@
+variable "region" {
+  description = "AWS region."
+  type        = string
+  default     = "us-east-1"
+}
+
+variable "project" {
+  description = "Project name for tags."
+  type        = string
+  default     = "terraform-aws-web-platform"
+}
+
+variable "environment" {
+  description = "Environment name."
+  type        = string
+  default     = "dev"
+}
+
+variable "owner" {
+  description = "Owner tag value."
+  type        = string
+  default     = "joyjeet"
+}
+
+variable "name_prefix" {
+  description = "Short prefix for resource names."
+  type        = string
+  default     = "twp"
+}
+
+variable "vpc_cidr" {
+  description = "CIDR block for the VPC."
+  type        = string
+}
+
+variable "enable_nat_gateway" {
+  description = "Create a NAT gateway (costs money while it exists)."
+  type        = bool
+  default     = false
+}
