@@ -22,3 +22,13 @@ output "nat_gateway_id" {
   description = "NAT gateway ID (null when disabled)."
   value       = module.network.nat_gateway_id
 }
+
+output "app_security_group_id" {
+  description = "Application security group ID."
+  value       = module.security.app_security_group_id
+}
+
+output "instance_profile_name" {
+  description = "EC2 instance profile name."
+  value       = module.security.instance_profile_name
+}
