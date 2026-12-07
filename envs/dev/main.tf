@@ -19,3 +19,14 @@ module "security" {
   app_port          = 80
   app_ingress_cidrs = var.app_ingress_cidrs
 }
+
+module "compute" {
+  source = "../../modules/compute"
+
+  name                  = local.name
+  environment           = var.environment
+  subnet_id             = module.network.public_subnet_ids[0]
+  security_group_ids    = [module.security.app_security_group_id]
+  instance_profile_name = module.security.instance_profile_name
+  instance_type         = var.instance_type
+}

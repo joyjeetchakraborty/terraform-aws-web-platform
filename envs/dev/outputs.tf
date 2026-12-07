@@ -32,3 +32,13 @@ output "instance_profile_name" {
   description = "EC2 instance profile name."
   value       = module.security.instance_profile_name
 }
+
+output "instance_id" {
+  description = "App instance ID (use with aws ssm start-session --target)."
+  value       = module.compute.instance_id
+}
+
+output "app_url" {
+  description = "URL of the demo page."
+  value       = "http://${module.compute.public_dns}"
+}
