@@ -44,3 +44,9 @@ variable "app_ingress_cidrs" {
   type        = list(string)
   default     = []
 }
+
+variable "instance_type" {
+  description = "EC2 instance type for the app host."
+  type        = string
+  default     = "t3.micro"
+}
