@@ -50,3 +50,9 @@ variable "instance_type" {
   type        = string
   default     = "t3.micro"
 }
+
+variable "snapshot_time" {
+  description = "Daily DLM snapshot time in UTC (HH:MM)."
+  type        = string
+  default     = "03:00"
+}

@@ -42,3 +42,13 @@ output "app_url" {
   description = "URL of the demo page."
   value       = "http://${module.compute.public_dns}"
 }
+
+output "dlm_policy_id" {
+  description = "DLM lifecycle policy ID."
+  value       = module.backup.dlm_policy_id
+}
+
+output "backup_bucket_name" {
+  description = "S3 backup bucket name."
+  value       = module.backup.backup_bucket_name
+}
