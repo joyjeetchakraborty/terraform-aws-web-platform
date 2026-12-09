@@ -29,4 +29,15 @@ module "compute" {
   security_group_ids    = [module.security.app_security_group_id]
   instance_profile_name = module.security.instance_profile_name
   instance_type         = var.instance_type
+  root_volume_tags      = { Backup = "daily" }
+}
+
+module "backup" {
+  source = "../../modules/backup"
+
+  name                 = local.name
+  target_tags          = { Backup = "daily" }
+  snapshot_time        = var.snapshot_time
+  retain_count         = 7
+  bucket_force_destroy = true # dev only: lets destroy empty the bucket
 }

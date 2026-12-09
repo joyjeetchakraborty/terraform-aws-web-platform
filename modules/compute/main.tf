@@ -34,7 +34,7 @@ resource "aws_instance" "app" {
     volume_size           = var.root_volume_size
     encrypted             = true
     delete_on_termination = true
-    tags                  = { Name = "${var.name}-app-root" }
+    tags                  = merge({ Name = "${var.name}-app-root" }, var.root_volume_tags)
   }
 
   tags = { Name = "${var.name}-app" }

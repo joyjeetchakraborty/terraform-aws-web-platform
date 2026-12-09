@@ -56,3 +56,9 @@ variable "environment" {
   description = "Environment name shown on the demo page."
   type        = string
 }
+
+variable "root_volume_tags" {
+  description = "Extra tags for the root volume, e.g. { Backup = \"daily\" } to opt into DLM snapshots."
+  type        = map(string)
+  default     = {}
+}
