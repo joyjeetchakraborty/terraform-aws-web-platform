@@ -1,0 +1,162 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  TF_VERSION: "1.17.3"
+  TFLINT_VERSION: "v0.66.0"
+  TF_IN_AUTOMATION: "true"
+  TF_INPUT: "false"
+
+jobs:
+  validate:
+    name: fmt / validate / tflint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+
+      - uses: terraform-linters/setup-tflint@v6
+        with:
+          tflint_version: ${{ env.TFLINT_VERSION }}
+
+      - name: terraform fmt
+        run: terraform fmt -check -recursive -diff
+
+      - name: terraform validate (every root and module)
+        run: |
+          set -euo pipefail
+          for dir in bootstrap envs/dev modules/*; do
+            echo "::group::validate ${dir}"
+            terraform -chdir="${dir}" init -backend=false -input=false > /dev/null
+            terraform -chdir="${dir}" validate -no-color
+            echo "::endgroup::"
+          done
+
+      - name: tflint
+        run: |
+          tflint --init
+          tflint --recursive --format compact
+
+  security:
+    name: checkov (report only)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install checkov
+        run: pipx install checkov
+
+      - name: Scan Terraform
+        run: checkov --directory . --framework terraform --compact --quiet --soft-fail
+
+  plan:
+    name: terraform plan (dev)
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
+    defaults:
+      run:
+        working-directory: envs/dev
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+
+      - name: Configure AWS credentials (OIDC, read-only plan role)
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ secrets.AWS_PLAN_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-session-name: gha-plan-${{ github.run_id }}
+
+      - name: Mask AWS account ID in logs
+        run: echo "::add-mask::$(aws sts get-caller-identity --query Account --output text)"
+
+      - name: terraform init
+        run: >
+          terraform init -input=false
+          -backend-config="bucket=${{ secrets.TF_STATE_BUCKET }}"
+          -backend-config="region=${{ vars.AWS_REGION }}"
+
+      - name: terraform plan
+        id: plan
+        run: |
+          set +e
+          terraform plan -input=false -no-color -lock-timeout=120s -out=tfplan > plan.txt 2>&1
+          code=$?
+          set -e
+          ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
+          sed "s/${ACCOUNT}/<account-id>/g" plan.txt > plan_redacted.txt
+          cat plan_redacted.txt
+          echo "exitcode=${code}" >> "$GITHUB_OUTPUT"
+
+      - name: Post plan to the pull request
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v8
+        env:
+          PLAN_EXIT: ${{ steps.plan.outputs.exitcode }}
+        with:
+          script: |
+            const fs = require('fs');
+            let plan = fs.readFileSync('envs/dev/plan_redacted.txt', 'utf8');
+            const m = plan.match(/^(Plan: .*|No changes\..*|Error: .*)$/m);
+            const summary = m ? m[0] : 'No summary line found';
+            const max = 60000;
+            if (plan.length > max) {
+              plan = plan.substring(0, max) + '\n\n... (truncated, see the workflow log for the full plan)';
+            }
+            const ok = process.env.PLAN_EXIT === '0';
+            const marker = '<!-- terraform-plan-envs-dev -->';
+            const fence = '```';
+            const sha = context.payload.pull_request.head.sha.substring(0, 7);
+            const body = [
+              marker,
+              `### ${ok ? '✅' : '❌'} Terraform plan: envs/dev`,
+              '',
+              `**${summary}**`,
+              '',
+              '<details><summary>Show full plan</summary>',
+              '',
+              fence + 'hcl',
+              plan,
+              fence,
+              '',
+              '</details>',
+              '',
+              `Commit ${sha} · workflow run ${context.runId}`,
+            ].join('\n');
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+            const existing = comments.find(c => c.user.type === 'Bot' && c.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body });
+            }
+
+      - name: Fail the job if plan failed
+        if: steps.plan.outputs.exitcode != '0'
+        run: exit 1
