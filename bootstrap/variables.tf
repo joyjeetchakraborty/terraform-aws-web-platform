@@ -43,3 +43,25 @@ variable "ci_apply_environment" {
   type        = string
   default     = "dev"
 }
+
+variable "github_owner_id" {
+  description = "Numeric ID of the GitHub repository owner (used in GitHub's immutable OIDC subject)."
+  type        = string
+  default     = "52000442"
+
+  validation {
+    condition     = can(regex("^[0-9]+$", var.github_owner_id))
+    error_message = "github_owner_id must be numeric."
+  }
+}
+
+variable "github_repository_id" {
+  description = "Numeric ID of the GitHub repository (used in GitHub's immutable OIDC subject)."
+  type        = string
+  default     = "1481593885"
+
+  validation {
+    condition     = can(regex("^[0-9]+$", var.github_repository_id))
+    error_message = "github_repository_id must be numeric."
+  }
+}

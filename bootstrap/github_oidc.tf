@@ -3,7 +3,10 @@
 data "aws_partition" "current" {}
 
 locals {
-  gh_sub    = "repo:${var.github_repository}"
+  gh_owner = split("/", var.github_repository)[0]
+  gh_repo  = split("/", var.github_repository)[1]
+  # GitHub immutable OIDC subject: repo:<owner>@<owner_id>/<repo>@<repo_id>
+  gh_sub    = "repo:${local.gh_owner}@${var.github_owner_id}/${local.gh_repo}@${var.github_repository_id}"
   iam_arn   = "arn:${data.aws_partition.current.partition}:iam::${data.aws_caller_identity.current.account_id}"
   aws_pol   = "arn:${data.aws_partition.current.partition}:iam::aws:policy"
   env_names = ["dev", "prod"]
