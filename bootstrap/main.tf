@@ -6,6 +6,10 @@ locals {
 }
 
 resource "aws_s3_bucket" "state" {
+  #checkov:skip=CKV2_AWS_62:No consumer for event notifications on the state bucket.
+  #checkov:skip=CKV_AWS_144:Cross-region replication doubles storage cost; versioning protects against accidental deletes.
+  #checkov:skip=CKV_AWS_18:Access logging needs a separate log bucket; out of scope for this project.
+  #checkov:skip=CKV_AWS_145:SSE-S3 by design to avoid KMS key and request charges (project rule).
   bucket = local.bucket_name
 
   # The state bucket outlives every apply/destroy cycle.
