@@ -65,6 +65,10 @@ resource "aws_dlm_lifecycle_policy" "daily" {
 # --- S3 backup bucket --------------------------------------------------------
 
 resource "aws_s3_bucket" "backup" {
+  #checkov:skip=CKV2_AWS_62:No consumer for event notifications on the backup bucket.
+  #checkov:skip=CKV_AWS_144:Cross-region replication doubles storage cost; versioning protects against accidental deletes.
+  #checkov:skip=CKV_AWS_18:Access logging needs a separate log bucket; out of scope for this project.
+  #checkov:skip=CKV_AWS_145:SSE-S3 by design to avoid KMS key and request charges (project rule).
   bucket        = "${var.name}-backups-${data.aws_caller_identity.current.account_id}-${data.aws_region.current.region}"
   force_destroy = var.bucket_force_destroy
 

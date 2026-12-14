@@ -4,6 +4,8 @@ data "aws_ssm_parameter" "al2023" {
 }
 
 resource "aws_instance" "app" {
+  #checkov:skip=CKV_AWS_88:Dev has no NAT gateway (cost); the instance needs a public IP to reach SSM and package repos. Prod would sit behind an ALB in private subnets.
+  #checkov:skip=CKV_AWS_126:Detailed monitoring costs extra; 5-minute basic metrics are enough for a demo environment.
   ami                         = data.aws_ssm_parameter.al2023.value
   instance_type               = var.instance_type
   subnet_id                   = var.subnet_id
@@ -11,6 +13,7 @@ resource "aws_instance" "app" {
   iam_instance_profile        = var.instance_profile_name
   associate_public_ip_address = var.associate_public_ip
   monitoring                  = false # detailed monitoring costs extra
+  ebs_optimized               = true  # free on t3; explicit for CKV_AWS_135
 
   credit_specification {
     cpu_credits = "standard" # cap at baseline instead of billing surplus burst credits

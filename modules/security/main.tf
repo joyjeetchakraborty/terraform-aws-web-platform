@@ -34,6 +34,7 @@ resource "aws_iam_instance_profile" "ec2" {
 # --- Application security group ----------------------------------------------
 
 resource "aws_security_group" "app" {
+  #checkov:skip=CKV2_AWS_5:False positive - attached to the instance in the compute module; Checkov cannot follow cross-module references.
   name        = "${var.name}-app-sg"
   description = "Application instances: inbound on the app port only, no SSH."
   vpc_id      = var.vpc_id

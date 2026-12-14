@@ -54,7 +54,7 @@ jobs:
           tflint --recursive --format compact
 
   security:
-    name: checkov (report only)
+    name: checkov
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -63,7 +63,7 @@ jobs:
         run: pipx install checkov
 
       - name: Scan Terraform
-        run: checkov --directory . --framework terraform --compact --quiet --soft-fail
+        run: checkov --directory . --framework terraform --compact --quiet
 
   plan:
     name: terraform plan (dev)
