@@ -1,0 +1,2 @@
+bucket = "<project>-tfstate-<account-id>-<region>"
+region = "us-east-1"
