@@ -41,3 +41,11 @@ module "backup" {
   retain_count         = 7
   bucket_force_destroy = true # dev only: lets destroy empty the bucket
 }
+
+module "guardrails" {
+  source = "../../modules/guardrails"
+
+  name        = local.name
+  instance_id = module.compute.instance_id
+  alarm_email = var.alarm_email
+}

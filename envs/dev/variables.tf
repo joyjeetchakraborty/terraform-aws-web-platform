@@ -56,3 +56,10 @@ variable "snapshot_time" {
   type        = string
   default     = "03:00"
 }
+
+variable "alarm_email" {
+  description = "Alarm notification email. Set via TF_VAR_alarm_email; never commit it."
+  type        = string
+  default     = null
+  sensitive   = true
+}

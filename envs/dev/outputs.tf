@@ -52,3 +52,8 @@ output "backup_bucket_name" {
   description = "S3 backup bucket name."
   value       = module.backup.backup_bucket_name
 }
+
+output "alarm_topic_arn" {
+  description = "SNS topic for alarm notifications."
+  value       = module.guardrails.alarm_topic_arn
+}
