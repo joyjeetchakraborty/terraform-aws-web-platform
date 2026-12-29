@@ -30,3 +30,37 @@ variable "enable_nat_gateway" {
   type        = bool
   default     = false
 }
+
+variable "enable_flow_logs" {
+  description = "Send VPC flow logs to a dedicated S3 bucket."
+  type        = bool
+  default     = true
+}
+
+variable "flow_logs_traffic_type" {
+  description = "Which traffic to log: ACCEPT, REJECT or ALL."
+  type        = string
+  default     = "ALL"
+
+  validation {
+    condition     = contains(["ACCEPT", "REJECT", "ALL"], var.flow_logs_traffic_type)
+    error_message = "flow_logs_traffic_type must be ACCEPT, REJECT or ALL."
+  }
+}
+
+variable "flow_logs_retention_days" {
+  description = "Days to keep flow log objects before they expire."
+  type        = number
+  default     = 30
+
+  validation {
+    condition     = var.flow_logs_retention_days >= 1
+    error_message = "flow_logs_retention_days must be at least 1."
+  }
+}
+
+variable "flow_logs_force_destroy" {
+  description = "Allow destroy to empty the flow logs bucket. true only in non-production."
+  type        = bool
+  default     = false
+}

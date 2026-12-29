@@ -27,3 +27,13 @@ output "nat_gateway_id" {
   description = "ID of the NAT gateway, or null when disabled."
   value       = try(aws_nat_gateway.this[0].id, null)
 }
+
+output "flow_logs_bucket_name" {
+  description = "S3 bucket receiving VPC flow logs (null when disabled)."
+  value       = try(aws_s3_bucket.flow_logs[0].bucket, null)
+}
+
+output "flow_log_id" {
+  description = "VPC flow log ID (null when disabled)."
+  value       = try(aws_flow_log.this[0].id, null)
+}
