@@ -57,3 +57,8 @@ output "alarm_topic_arn" {
   description = "SNS topic for alarm notifications."
   value       = module.guardrails.alarm_topic_arn
 }
+
+output "flow_logs_bucket_name" {
+  description = "S3 bucket receiving VPC flow logs."
+  value       = module.network.flow_logs_bucket_name
+}
